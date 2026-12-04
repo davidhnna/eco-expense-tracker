@@ -1,0 +1,10 @@
+# never commit secrets
+.env
+*.pem
+
+node_modules/
+.DS_Store
+Thumbs.db
+
+# live data, created on the server
+data/expenses.json
