@@ -1,0 +1,51 @@
+id,description,amount,true_category,is_recurring
+1,Loblaws weekly groceries,86.42,groceries,0
+2,No Frills eggs milk and bread,23.17,groceries,0
+3,Costco groceries chicken and rice,142.65,groceries,0
+4,Walmart groceries and produce,64.30,groceries,0
+5,T&T Supermarket,47.88,groceries,0
+6,Farm Boy produce and cheese,38.55,groceries,0
+7,Adonis halal meat and vegetables,71.20,groceries,0
+8,Instacart order from Metro,58.90,groceries,0
+9,FreshCo fruit and yogurt,31.40,groceries,0
+10,Tim Hortons double double and bagel,5.47,dining,0
+11,Uber Eats Osmow's chicken on the rocks,24.81,dining,0
+12,Starbucks oat latte,6.45,dining,0
+13,DoorDash Popeyes order,21.36,dining,0
+14,Mary Brown's chicken combo,15.82,dining,0
+15,Dinner at The Keg with friends,92.40,dining,0
+16,Pho Linh lunch near campus,17.25,dining,0
+17,McDonald's late night,11.30,dining,0
+18,Coffee and muffin at Second Cup,7.95,dining,0
+19,Costco gas fill-up,61.04,transport,0
+20,Petro-Canada regular unleaded,55.20,transport,0
+21,PRESTO card top-up,40.00,transport,0
+22,GO Transit to Union,10.35,transport,0
+23,Uber ride home from Square One,18.62,transport,0
+24,Lyft to Pearson airport,46.30,transport,0
+25,Beck Taxi from Union Station,27.50,transport,0
+26,Air Canada flight to Montreal,289.00,transport,0
+27,TTC fare,3.30,transport,0
+28,Amazon.ca USB-C cable and phone case,32.99,shopping,0
+29,Uniqlo winter jacket,129.90,shopping,0
+30,Best Buy Sony headphones,249.99,shopping,0
+31,IKEA desk lamp and shelves,86.47,shopping,0
+32,Shoppers Drug Mart shampoo,18.64,shopping,0
+33,Winners sweater,34.99,shopping,0
+34,Amazon paper towels and dish soap,27.48,shopping,0
+35,Canadian Tire snow shovel,39.99,shopping,0
+36,Alectra hydro bill,94.30,bills,1
+37,Enbridge Gas bill November,118.75,bills,1
+38,Rogers home internet,85.00,bills,1
+39,Fido phone plan,45.20,bills,1
+40,Netflix subscription,18.99,bills,1
+41,Spotify Premium,11.99,bills,1
+42,Rent for December,1100.00,bills,1
+43,Bell Fibe internet,90.39,bills,1
+44,York University tuition installment,1850.00,other,1
+45,Haircut at barbershop,30.00,other,0
+46,TD monthly account fee,4.95,other,1
+47,Canada Post parcel shipping,17.85,other,0
+48,Donation to SickKids Foundation,50.00,other,0
+49,Ontario driver's licence renewal,90.00,other,0
+50,Costco membership renewal,65.00,other,1

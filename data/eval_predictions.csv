@@ -1,0 +1,21 @@
+id,description,amount,true_category,predicted_category,true_recurring,predicted_recurring,ms
+1,Loblaws weekly groceries,86.42,groceries,groceries,0,0,980
+3,Costco groceries chicken and rice,142.65,groceries,groceries,0,0,4278
+6,Farm Boy produce and cheese,38.55,groceries,groceries,0,0,959
+8,Instacart order from Metro,58.9,groceries,groceries,0,0,590
+11,Uber Eats Osmow's chicken on the rocks,24.81,dining,dining,0,0,2672
+13,DoorDash Popeyes order,21.36,dining,dining,0,0,3512
+16,Pho Linh lunch near campus,17.25,dining,dining,0,0,475
+18,Coffee and muffin at Second Cup,7.95,dining,dining,0,0,3812
+21,PRESTO card top-up,40,transport,transport,0,0,391
+23,Uber ride home from Square One,18.62,transport,transport,0,0,773
+26,Air Canada flight to Montreal,289,transport,transport,0,0,2821
+28,Amazon.ca USB-C cable and phone case,32.99,shopping,shopping,0,0,2989
+31,IKEA desk lamp and shelves,86.47,shopping,shopping,0,0,2395
+33,Winners sweater,34.99,shopping,shopping,0,0,3779
+36,Alectra hydro bill,94.3,bills,bills,1,1,2702
+38,Rogers home internet,85,bills,bills,1,1,2826
+41,Spotify Premium,11.99,bills,bills,1,1,405
+43,Bell Fibe internet,90.39,bills,bills,1,1,476
+46,TD monthly account fee,4.95,other,bills,1,1,3343
+48,Donation to SickKids Foundation,50,other,other,0,0,2555
