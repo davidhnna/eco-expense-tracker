@@ -8,3 +8,4 @@ Thumbs.db
 
 # live data, created on the server
 data/expenses.json
+data/budgets.json
