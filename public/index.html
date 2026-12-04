@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eco Expense Tracker</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f4; color: #222; margin: 0; }
+    header { background: #2e6e62; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    header h1 { margin: 0; font-size: 22px; }
+    header a { color: #fff; margin-left: 16px; }
+    main { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px #0002; overflow-x: auto; }
+    h2 { margin: 0 0 12px; font-size: 18px; color: #2e6e62; }
+    form { display: flex; gap: 8px; flex-wrap: wrap; }
+    input { padding: 9px; border: 1px solid #bbb; border-radius: 6px; font-size: 15px; }
+    #description { flex: 1 1 260px; }
+    #amount { width: 110px; }
+    button { background: #2e6e62; color: #fff; border: 0; border-radius: 6px; padding: 9px 14px; font-size: 15px; cursor: pointer; }
+    button:disabled { opacity: .6; }
+    button.delete { background: #b03a2e; padding: 4px 10px; font-size: 13px; }
+    #message { margin-top: 10px; min-height: 20px; }
+    .error { color: #b03a2e; }
+    .ok { color: #2e6e62; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid #eee; }
+    th { color: #666; }
+    .num { text-align: right; }
+    .totals { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 12px; }
+    .big { font-size: 26px; font-weight: bold; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+    #tips li { margin-bottom: 8px; }
+    .muted { color: #666; font-size: 14px; font-weight: normal; }
+    .warn { color: #b06a1e; font-weight: bold; }
+    .bad { color: #b03a2e; font-weight: bold; }
+    .budgetInput { width: 90px; text-align: right; padding: 4px 6px; border: 1px solid #ccc; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Eco Expense Tracker</h1>
+    <nav><a href="index.html">Home</a><a href="eval.html">Evaluation</a></nav>
+  </header>
+
+  <main>
+    <!-- 1. add an expense: the AI picks the category -->
+    <div class="card">
+      <h2>Add an expense</h2>
+      <form id="form">
+        <input id="description" placeholder="What did you buy? e.g. Uber Eats Osmow's" required>
+        <input id="amount" type="number" step="0.01" placeholder="Amount $" required>
+        <input id="date" type="date" required>
+        <button id="add">Add</button>
+      </form>
+      <div id="message"></div>
+    </div>
+
+    <div class="grid">
+      <!-- 2. totals -->
+      <div class="card">
+        <h2>Totals</h2>
+        <div class="totals">
+          <div>Spent<br><span class="big" id="totalSpent">$0</span></div>
+        </div>
+        <table>
+          <thead><tr><th>Category</th><th class="num">Spent</th></tr></thead>
+          <tbody id="summaryRows"></tbody>
+        </table>
+      </div>
+
+      <!-- 3. AI tips based on the totals -->
+      <div class="card">
+        <h2>AI money tips</h2>
+        <button id="tipsButton">Get tips from AI</button>
+        <ul id="tips"></ul>
+      </div>
+    </div>
+
+    <!-- 4. budgets: a monthly limit per category, and where the month is heading -->
+    <div class="card">
+      <h2>Budgets <span class="muted" id="budgetMonth"></span></h2>
+      <p class="muted">Set what you mean to spend in a month. The projection keeps your spending going at
+      the same daily rate to the end of the month, so you find out before the money is gone.</p>
+      <table>
+        <thead><tr><th>Category</th><th class="num">Spent</th><th class="num">Projected</th><th class="num">Budget</th><th>How it is going</th></tr></thead>
+        <tbody id="budgetRows"></tbody>
+      </table>
+    </div>
+
+    <!-- 5. the standing charges the AI has spotted -->
+    <div class="card">
+      <h2>Recurring charges</h2>
+      <p class="muted">The AI marks a charge as recurring when it repeats on a fixed schedule at least once
+      a year. These are what you pay before you decide anything.</p>
+      <div class="totals">
+        <div>Every month<br><span class="big" id="recurringMonthly">$0</span></div>
+        <div>Every year<br><span class="big" id="recurringYearly">$0</span></div>
+      </div>
+      <table>
+        <thead><tr><th>Charge</th><th>Category</th><th class="num">Latest</th><th class="num">Seen</th><th class="num">A year</th></tr></thead>
+        <tbody id="recurringRows"></tbody>
+      </table>
+    </div>
+
+    <!-- 6. all expenses -->
+    <div class="card">
+      <h2>My expenses</h2>
+      <table>
+        <thead><tr><th>Date</th><th>Description</th><th>Category (AI)</th><th>Recurring</th><th class="num">Amount</th><th></th></tr></thead>
+        <tbody id="expenseRows"></tbody>
+      </table>
+    </div>
+  </main>
+
+<script>
+// request(): the fetch helper from the Lecture 10 reference page (01-frontend-integration/web/index.html).
+// Every call to the server goes through it, so the page NEVER reloads.
+async function request(path, { method = "GET", body } = {}) {
+  const res = await fetch(path, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : {},
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(60000),
+  });
+  const data = await res.json().catch(() => null);            // 204 has no body
+  if (!res.ok) throw new Error(data?.error ?? "HTTP " + res.status);   // 4xx/5xx do not throw by themselves
+  return data;
+}
+
+const $ = id => document.getElementById(id);
+const money = n => "$" + n.toFixed(2);
+const safe = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// load the expense list
+async function loadExpenses() {
+  const expenses = await request("/api/expenses");
+  $("expenseRows").innerHTML = expenses.map(e => `
+    <tr>
+      <td>${e.date}</td><td>${safe(e.description)}</td><td>${e.category}</td>
+      <td>${e.recurring ? "yes" : ""}</td>
+      <td class="num">${money(e.amount)}</td>
+      <td><button class="delete" onclick="deleteExpense(${e.id})">Delete</button></td>
+    </tr>`).join("");
+}
+
+// load the totals
+async function loadSummary() {
+  const s = await request("/api/summary");
+  $("totalSpent").textContent = money(s.totalSpent);
+  // biggest category first
+  $("summaryRows").innerHTML = Object.entries(s.byCategory)
+    .sort((a, b) => b[1].spent - a[1].spent)
+    .map(([cat, v]) => `<tr><td>${cat}</td><td class="num">${money(v.spent)}</td></tr>`).join("");
+}
+
+// load the budgets: what has been spent, where the month is heading, and the box to change the limit
+async function loadBudgets() {
+  const b = await request("/api/budgets");
+  $("budgetMonth").textContent = b.month ? `for ${b.month} (day ${b.dayReached} of ${b.daysInMonth})` : "";
+  const words = { over: "heading over budget", close: "getting close", under: "on track", "no budget": "no budget set" };
+  $("budgetRows").innerHTML = b.categories.map(c => `
+    <tr>
+      <td>${c.category}</td>
+      <td class="num">${money(c.spent)}</td>
+      <td class="num">${money(c.projected)}</td>
+      <td class="num"><input class="budgetInput" type="number" min="0" step="1" value="${c.budget ?? ""}"
+          onchange="saveBudget('${c.category}', this.value)" placeholder="-"></td>
+      <td class="${c.status === "over" ? "bad" : c.status === "close" ? "warn" : ""}">
+        ${words[c.status]}${c.percent !== null ? ` (${c.percent}% used)` : ""}</td>
+    </tr>`).join("");
+}
+
+// an empty box clears the budget, which the server takes as null
+async function saveBudget(category, value) {
+  const amount = value.trim() === "" ? null : Number(value);
+  try {
+    await request(`/api/budgets/${category}`, { method: "PUT", body: { amount } });
+  } catch (err) {
+    alert(err.message);
+  }
+  loadBudgets();
+}
+
+// load the recurring charges the AI has spotted
+async function loadRecurring() {
+  const r = await request("/api/recurring");
+  $("recurringMonthly").textContent = money(r.monthlyTotal);
+  $("recurringYearly").textContent = money(r.yearlyTotal);
+  $("recurringRows").innerHTML = r.charges.length
+    ? r.charges.map(c => `
+      <tr>
+        <td>${safe(c.description)}</td><td>${c.category}</td>
+        <td class="num">${money(c.latestAmount)}</td>
+        <td class="num">${c.times}&times;</td>
+        <td class="num">${money(c.latestAmount * 12)}</td>
+      </tr>`).join("")
+    : `<tr><td colspan="5" class="muted">Nothing recurring yet. Add a bill or a subscription and the AI will spot it.</td></tr>`;
+}
+
+function refresh() { loadExpenses(); loadSummary(); loadBudgets(); loadRecurring(); }
+
+// add an expense
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("add").disabled = true;
+  $("message").textContent = "Asking the AI...";
+  $("message").className = "";
+  try {
+    const saved = await request("/api/expenses", {
+      method: "POST",
+      body: { description: $("description").value, amount: Number($("amount").value), date: $("date").value },
+    });
+    $("message").textContent = `Saved as "${saved.category}". AI took ${saved.ai_ms} ms.`;
+    $("message").className = "ok";
+    $("description").value = ""; $("amount").value = "";
+    refresh();
+  } catch (err) {
+    $("message").textContent = err.message;
+    $("message").className = "error";
+  }
+  $("add").disabled = false;
+});
+
+// delete an expense
+async function deleteExpense(id) {
+  try { await request("/api/expenses/" + id, { method: "DELETE" }); refresh(); }
+  catch (err) { alert(err.message); }
+}
+
+// AI tips
+$("tipsButton").addEventListener("click", async () => {
+  $("tipsButton").disabled = true;
+  $("tips").innerHTML = "<li>Thinking...</li>";
+  try {
+    const { tips } = await request("/api/tips", { method: "POST" });
+    $("tips").innerHTML = tips.map(t => `<li>${safe(t)}</li>`).join("");
+  } catch (err) {
+    $("tips").innerHTML = `<li class="error">${safe(err.message)}</li>`;
+  }
+  $("tipsButton").disabled = false;
+});
+
+$("date").value = new Date().toLocaleDateString("en-CA");    // today as YYYY-MM-DD
+refresh();
+</script>
+</body>
+</html>

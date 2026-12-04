@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evaluation - Eco Expense Tracker</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f4; color: #222; margin: 0; }
+    header { background: #2e6e62; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    header h1 { margin: 0; font-size: 22px; }
+    header a { color: #fff; margin-left: 16px; }
+    main { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px #0002; overflow-x: auto; }
+    h2 { margin: 0 0 12px; font-size: 18px; color: #2e6e62; }
+    .stats { display: flex; gap: 32px; flex-wrap: wrap; }
+    .big { font-size: 26px; font-weight: bold; }
+    table { border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 7px 10px; border-bottom: 1px solid #eee; text-align: left; }
+    th { color: #666; }
+    .num { text-align: right; }
+    .matrix td { text-align: center; min-width: 40px; }
+    .right { background: #d4ece6; font-weight: bold; }
+    .wrong { background: #f8d7d3; }
+    #chartBox { height: 300px; }
+    .error { color: #b03a2e; }
+    button { background: #2e6e62; color: #fff; border: 0; border-radius: 6px; padding: 10px 18px; font-size: 15px; cursor: pointer; }
+    button:disabled { background: #9bb5af; cursor: default; }
+    .bar { background: #e3e8e6; border-radius: 6px; height: 14px; margin: 12px 0 6px; overflow: hidden; }
+    .bar div { background: #2e6e62; height: 100%; width: 0; transition: width .3s; }
+    .muted { color: #666; font-size: 14px; margin: 4px 0; }
+    .ok { color: #2e6e62; font-weight: bold; }
+    .miss { color: #b03a2e; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Eco Expense Tracker: Evaluation</h1>
+    <nav><a href="index.html">Home</a><a href="eval.html">Evaluation</a></nav>
+  </header>
+
+  <main>
+    <!-- the Run button and the live progress of a run -->
+    <div class="card">
+      <h2>Run the evaluation</h2>
+      <p class="muted">Sends the labelled test expenses to the AI, one every few seconds so the free tier's
+      rate limit is not hit, then works out the metrics below.</p>
+      <p class="muted">The short run is for checking the app quickly; the marked results come from the full
+      test set.</p>
+      <label for="limit">How many to test:</label>
+      <select id="limit">
+        <option value="50" selected>All 50 (about 6 minutes)</option>
+        <option value="20">20 of them (about 2 minutes)</option>
+      </select>
+      <button id="runButton">Run evaluation</button>
+      <div id="progress"></div>
+    </div>
+
+    <div id="results">Loading...</div>
+  </main>
+
+<script>
+const $ = id => document.getElementById(id);
+const safe = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const mmss = ms => { const t = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(t / 60)}m ${String(t % 60).padStart(2, "0")}s`; };
+
+let chart = null;      // the Chart.js instance, so a second run can replace it
+let polling = null;    // the setInterval that asks the server for progress
+
+// ---- the run button --------------------------------------------------------
+
+$("runButton").addEventListener("click", async () => {
+  const limit = Number($("limit").value);
+  if (!confirm(`This makes ${limit} AI calls. Start now?`)) return;
+  $("runButton").disabled = true;
+  try {
+    const res = await fetch("/api/eval/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ limit }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error ?? "HTTP " + res.status);   // 409 if one is already running
+    showProgress(data);
+    startPolling();
+  } catch (err) {
+    $("progress").innerHTML = `<p class="error">${safe(err.message)}</p>`;
+    $("runButton").disabled = false;
+  }
+});
+
+// ask the server how far it has got, every 2 seconds
+function startPolling() {
+  clearInterval(polling);
+  polling = setInterval(async () => {
+    const p = await (await fetch("/api/eval/status")).json();
+    showProgress(p);
+    if (!p.running) {
+      clearInterval(polling);
+      $("runButton").disabled = false;
+      if (!p.error) loadResults();     // the run finished: show the new numbers
+    }
+  }, 2000);
+}
+
+function showProgress(p) {
+  if (p.error) {
+    $("progress").innerHTML = `<p class="error">Evaluation failed: ${safe(p.error)}</p>`;
+    return;
+  }
+  if (!p.running && !p.finishedAt) { $("progress").innerHTML = ""; return; }
+
+  const percent = p.total ? Math.round((p.done / p.total) * 100) : 0;
+  const last = p.last
+    ? `<p class="muted">Last: ${safe(p.last.description)} &rarr; <span class="${p.last.predicted === p.last.truth ? "ok" : "miss"}">${safe(p.last.predicted)}</span> (true: ${safe(p.last.truth)})</p>`
+    : "";
+  const time = p.running
+    ? `${mmss(p.elapsedMs)} gone${p.etaMs !== null ? `, about ${mmss(p.etaMs)} left` : ""}`
+    : `finished in ${mmss(p.elapsedMs)}`;
+
+  $("progress").innerHTML = `
+    <div class="bar"><div style="width:${percent}%"></div></div>
+    <p class="muted">${p.done} of ${p.total} tested (${percent}%) &middot; ${p.correct} correct so far &middot; ${time}</p>
+    ${last}`;
+}
+
+// ---- the saved results -----------------------------------------------------
+
+async function loadResults() {
+  const res = await fetch("/api/eval");
+  const r = await res.json();
+  // 404 just means nobody has run it yet: the Run card above already explains what to do,
+  // so show nothing rather than an error. Anything else is a real problem worth showing.
+  if (!res.ok) { $("results").innerHTML = res.status === 404 ? "" : `<div class="card error">${safe(r.error)}</div>`; return; }
+  const cats = r.perCategory.map(c => c.category);
+
+  $("results").innerHTML = `
+    <div class="card">
+      <h2>Summary</h2>
+      <p>Model: <b>${safe(r.model)}</b> &middot; Test set: <b>${r.total}</b> labelled expenses${r.sampled ? ` of ${r.testSetSize}` : ""} &middot; Run on ${new Date(r.date).toLocaleString()}</p>
+      ${r.sampled ? `<p class="error">Short run: only ${r.total} of the ${r.testSetSize} test expenses were used, so these numbers are rougher than a full run.</p>` : ""}
+      <div class="stats">
+        <div>Accuracy<br><span class="big">${(r.accuracy * 100).toFixed(1)}%</span><br>${r.correct} of ${r.total} correct</div>
+        <div>Average latency<br><span class="big">${r.avg_latency_ms} ms</span><br>slowest ${r.max_latency_ms} ms</div>
+        <div>Cost per 100 requests<br><span class="big">${safe(r.cost_per_100_requests)}</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Precision, recall and F1 per category</h2>
+      <table>
+        <thead><tr><th>Category</th><th class="num">Test rows</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th></tr></thead>
+        <tbody>${r.perCategory.map(c => `<tr><td>${c.category}</td><td class="num">${c.count}</td><td class="num">${c.precision.toFixed(2)}</td><td class="num">${c.recall.toFixed(2)}</td><td class="num"><b>${c.f1.toFixed(2)}</b></td></tr>`).join("")}</tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>F1 score per category</h2>
+      <div id="chartBox"><canvas id="chart"></canvas></div>
+    </div>
+
+    ${r.recurring ? `
+    <div class="card">
+      <h2>Recurring charge detection</h2>
+      <p>The same AI call also answers whether a charge repeats, which is what drives the Recurring
+      charges list on the home page. Only ${r.recurring.actualRecurring} of the ${r.total} test expenses
+      really are recurring, so answering "no" every time would already score
+      ${(((r.total - r.recurring.actualRecurring) / r.total) * 100).toFixed(0)}% accuracy. Precision and
+      recall are what show whether it is doing any real work.</p>
+      <div class="stats">
+        <div>Precision<br><span class="big">${r.recurring.precision.toFixed(2)}</span><br>flagged and right</div>
+        <div>Recall<br><span class="big">${r.recurring.recall.toFixed(2)}</span><br>of the real ones found</div>
+        <div>F1<br><span class="big">${r.recurring.f1.toFixed(2)}</span></div>
+        <div>Accuracy<br><span class="big">${(r.recurring.accuracy * 100).toFixed(1)}%</span></div>
+      </div>
+      <table class="matrix" style="margin-top:12px">
+        <tr><th>true \\ AI</th><th>recurring</th><th>one-off</th></tr>
+        <tr><th>recurring</th><td class="right">${r.recurring.truePositives}</td><td class="${r.recurring.falseNegatives ? "wrong" : ""}">${r.recurring.falseNegatives || ""}</td></tr>
+        <tr><th>one-off</th><td class="${r.recurring.falsePositives ? "wrong" : ""}">${r.recurring.falsePositives || ""}</td><td class="right">${r.recurring.trueNegatives}</td></tr>
+      </table>
+      <p class="muted" style="margin-top:12px">
+        Missed (a real recurring charge it called one-off):
+        <b>${r.recurring.missed.map(safe).join(", ") || "none"}</b><br>
+        Wrongly flagged (a one-off it called recurring):
+        <b>${r.recurring.wronglyFlagged.map(safe).join(", ") || "none"}</b>
+      </p>
+      <p class="muted">A missed charge costs the user more than a wrongly flagged one: a subscription they
+      never see is money that keeps leaving, while a wrong flag is only noise they can ignore. So recall
+      matters more than precision here.</p>
+    </div>` : ""}
+
+    <div class="card">
+      <h2>Category confusion matrix</h2>
+      <p>Rows = the true category, columns = what the AI said. Green = correct, red = mistakes.</p>
+      <table class="matrix">
+        <tr><th>true \\ AI</th>${cats.map(c => `<th>${c}</th>`).join("")}</tr>
+        ${cats.map(t => `<tr><th>${t}</th>${cats.map(p => {
+          const n = r.matrix[t][p];
+          return `<td class="${t === p ? "right" : n ? "wrong" : ""}">${n || ""}</td>`;
+        }).join("")}</tr>`).join("")}
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Mistakes (${r.mistakes.length})</h2>
+      <table>
+        <thead><tr><th>#</th><th>Expense</th><th>True</th><th>AI said</th></tr></thead>
+        <tbody>${r.mistakes.map(m => `<tr><td>${m.id}</td><td>${safe(m.description)}</td><td>${safe(m.truth)}</td><td>${safe(m.predicted)}</td></tr>`).join("") || "<tr><td colspan=4>None</td></tr>"}</tbody>
+      </table>
+    </div>`;
+
+  chart?.destroy();
+  chart = new Chart($("chart"), {
+    type: "bar",
+    data: { labels: cats, datasets: [{ label: "F1", data: r.perCategory.map(c => c.f1), backgroundColor: "#2e6e62" }] },
+    options: { maintainAspectRatio: false, scales: { y: { min: 0, max: 1 } }, plugins: { legend: { display: false } } },
+  });
+}
+
+// On opening the page: if a run is already going (maybe someone started it in another tab), join it.
+async function start() {
+  const p = await (await fetch("/api/eval/status")).json();
+  if (p.running) { $("runButton").disabled = true; showProgress(p); startPolling(); }
+  loadResults();
+}
+start();
+</script>
+</body>
+</html>
