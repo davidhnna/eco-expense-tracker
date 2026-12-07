@@ -1,0 +1,19 @@
+[
+  { "id": 1, "description": "November rent", "amount": 1100, "date": "2026-11-01", "category": "bills", "recurring": true },
+  { "id": 2, "description": "Loblaws weekly groceries", "amount": 92.18, "date": "2026-11-02", "category": "groceries", "recurring": false },
+  { "id": 3, "description": "PRESTO monthly pass", "amount": 128.15, "date": "2026-11-02", "category": "transport", "recurring": true },
+  { "id": 4, "description": "Tim Hortons breakfast", "amount": 6.2, "date": "2026-11-04", "category": "dining", "recurring": false },
+  { "id": 5, "description": "Rogers internet bill", "amount": 85, "date": "2026-11-05", "category": "bills", "recurring": true },
+  { "id": 6, "description": "Petro-Canada gas fill up", "amount": 58.4, "date": "2026-11-07", "category": "transport", "recurring": false },
+  { "id": 7, "description": "Fido phone plan", "amount": 45.2, "date": "2026-11-08", "category": "bills", "recurring": true },
+  { "id": 8, "description": "Uber Eats Chipotle bowl", "amount": 23.75, "date": "2026-11-09", "category": "dining", "recurring": false },
+  { "id": 9, "description": "Uniqlo winter jacket", "amount": 129.9, "date": "2026-11-11", "category": "shopping", "recurring": false },
+  { "id": 10, "description": "Netflix subscription", "amount": 18.99, "date": "2026-11-12", "category": "bills", "recurring": true },
+  { "id": 11, "description": "No Frills groceries", "amount": 64.35, "date": "2026-11-15", "category": "groceries", "recurring": false },
+  { "id": 12, "description": "Spotify Premium", "amount": 11.99, "date": "2026-11-16", "category": "bills", "recurring": true },
+  { "id": 13, "description": "Uber ride home from Square One", "amount": 21.4, "date": "2026-11-18", "category": "transport", "recurring": false },
+  { "id": 14, "description": "Enbridge gas heating bill", "amount": 129.5, "date": "2026-11-20", "category": "bills", "recurring": true },
+  { "id": 15, "description": "Haircut", "amount": 30, "date": "2026-11-22", "category": "other", "recurring": false },
+  { "id": 16, "description": "Amazon order phone case", "amount": 24.99, "date": "2026-11-24", "category": "shopping", "recurring": false },
+  { "id": 17, "description": "Starbucks latte", "amount": 6.45, "date": "2026-11-26", "category": "dining", "recurring": false }
+]
