@@ -1,21 +1,51 @@
 id,description,amount,true_category,predicted_category,true_recurring,predicted_recurring,ms
-1,Loblaws weekly groceries,86.42,groceries,groceries,0,0,980
-3,Costco groceries chicken and rice,142.65,groceries,groceries,0,0,4278
-6,Farm Boy produce and cheese,38.55,groceries,groceries,0,0,959
-8,Instacart order from Metro,58.9,groceries,groceries,0,0,590
-11,Uber Eats Osmow's chicken on the rocks,24.81,dining,dining,0,0,2672
-13,DoorDash Popeyes order,21.36,dining,dining,0,0,3512
-16,Pho Linh lunch near campus,17.25,dining,dining,0,0,475
-18,Coffee and muffin at Second Cup,7.95,dining,dining,0,0,3812
-21,PRESTO card top-up,40,transport,transport,0,0,391
-23,Uber ride home from Square One,18.62,transport,transport,0,0,773
-26,Air Canada flight to Montreal,289,transport,transport,0,0,2821
-28,Amazon.ca USB-C cable and phone case,32.99,shopping,shopping,0,0,2989
-31,IKEA desk lamp and shelves,86.47,shopping,shopping,0,0,2395
-33,Winners sweater,34.99,shopping,shopping,0,0,3779
-36,Alectra hydro bill,94.3,bills,bills,1,1,2702
-38,Rogers home internet,85,bills,bills,1,1,2826
-41,Spotify Premium,11.99,bills,bills,1,1,405
-43,Bell Fibe internet,90.39,bills,bills,1,1,476
-46,TD monthly account fee,4.95,other,bills,1,1,3343
-48,Donation to SickKids Foundation,50,other,other,0,0,2555
+1,Loblaws weekly groceries,86.42,groceries,groceries,0,0,638
+2,No Frills eggs milk and bread,23.17,groceries,groceries,0,0,559
+3,Costco groceries chicken and rice,142.65,groceries,groceries,0,0,420
+4,Walmart groceries and produce,64.3,groceries,groceries,0,0,473
+5,T&T Supermarket,47.88,groceries,groceries,0,0,527
+6,Farm Boy produce and cheese,38.55,groceries,groceries,0,0,393
+7,Adonis halal meat and vegetables,71.2,groceries,groceries,0,0,457
+8,Instacart order from Metro,58.9,groceries,groceries,0,0,382
+9,FreshCo fruit and yogurt,31.4,groceries,groceries,0,0,532
+10,Tim Hortons double double and bagel,5.47,dining,dining,0,0,501
+11,Uber Eats Osmow's chicken on the rocks,24.81,dining,dining,0,0,557
+12,Starbucks oat latte,6.45,dining,dining,0,0,499
+13,DoorDash Popeyes order,21.36,dining,dining,0,0,527
+14,Mary Brown's chicken combo,15.82,dining,dining,0,0,526
+15,Dinner at The Keg with friends,92.4,dining,dining,0,0,420
+16,Pho Linh lunch near campus,17.25,dining,dining,0,0,377
+17,McDonald's late night,11.3,dining,other,0,0,
+18,Coffee and muffin at Second Cup,7.95,dining,other,0,0,
+19,Costco gas fill-up,61.04,transport,transport,0,0,492
+20,Petro-Canada regular unleaded,55.2,transport,transport,0,0,387
+21,PRESTO card top-up,40,transport,transport,0,0,426
+22,GO Transit to Union,10.35,transport,transport,0,0,566
+23,Uber ride home from Square One,18.62,transport,transport,0,0,406
+24,Lyft to Pearson airport,46.3,transport,transport,0,0,541
+25,Beck Taxi from Union Station,27.5,transport,transport,0,0,448
+26,Air Canada flight to Montreal,289,transport,transport,0,0,422
+27,TTC fare,3.3,transport,transport,0,0,514
+28,Amazon.ca USB-C cable and phone case,32.99,shopping,shopping,0,0,382
+29,Uniqlo winter jacket,129.9,shopping,shopping,0,0,483
+30,Best Buy Sony headphones,249.99,shopping,shopping,0,0,550
+31,IKEA desk lamp and shelves,86.47,shopping,shopping,0,0,575
+32,Shoppers Drug Mart shampoo,18.64,shopping,shopping,0,0,472
+33,Winners sweater,34.99,shopping,shopping,0,0,450
+34,Amazon paper towels and dish soap,27.48,shopping,shopping,0,0,460
+35,Canadian Tire snow shovel,39.99,shopping,shopping,0,0,395
+36,Alectra hydro bill,94.3,bills,bills,1,1,389
+37,Enbridge Gas bill November,118.75,bills,bills,1,1,483
+38,Rogers home internet,85,bills,bills,1,1,478
+39,Fido phone plan,45.2,bills,bills,1,1,452
+40,Netflix subscription,18.99,bills,bills,1,1,429
+41,Spotify Premium,11.99,bills,bills,1,1,466
+42,Rent for December,1100,bills,bills,1,1,565
+43,Bell Fibe internet,90.39,bills,bills,1,1,497
+44,York University tuition installment,1850,other,bills,1,1,506
+45,Haircut at barbershop,30,other,other,0,0,460
+46,TD monthly account fee,4.95,other,bills,1,1,495
+47,Canada Post parcel shipping,17.85,other,other,0,0,412
+48,Donation to SickKids Foundation,50,other,other,0,0,436
+49,Ontario driver's licence renewal,90,other,other,0,0,419
+50,Costco membership renewal,65,other,bills,1,1,504
