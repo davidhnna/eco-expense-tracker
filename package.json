@@ -1,7 +1,7 @@
 {
   "name": "eco-expense-tracker",
   "version": "1.0.0",
-  "description": "ITEC 4020 project: expense tracker where an AI picks the category, estimates CO2 and gives spending tips. Built on the Lecture 10 reference code.",
+  "description": "ITEC 4020 project: expense tracker where an AI picks the category, spots recurring charges and gives spending tips. Built on the Lecture 10 reference code.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
