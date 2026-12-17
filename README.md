@@ -4,10 +4,6 @@ ITEC 4020 project: an AI-enhanced client-server web app.
 
 You type an expense ("Uber Eats Osmow's, $24.81"). The server asks an AI model (Google Gemini) two things in one call: which category it belongs to, and whether it is a charge that repeats. It then saves both. The page shows your expenses and what you spent per category. An **AI tips** button sends those totals to the AI, which tells you what to work on. An **Evaluation** page shows how accurate the AI is on 50 labelled test expenses.
 
-**Team:** David Hanna, Parth Gupta, John Mandarino
-**Live URL:** http://13.184.157.39:3000 (AWS EC2, US East (Ohio))
-**Evaluation page:** http://13.184.157.39:3000/eval.html
-
 
 ## How it works
 
